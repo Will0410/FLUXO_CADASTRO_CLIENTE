@@ -1,0 +1,249 @@
+<title>Fluxo de Cadastro e Negociação — LinkUP</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --ink: #211d17;
+    --ink-soft: #5c554a;
+    --line: #e2ddd2;
+    --accent: #c65d21;      /* âmbar-tijolo Triunfante */
+    --accent-soft: #f4e3d5;
+    --rca: #2f6f4e;         /* verde campo/vendedor */
+    --credito: #b8862b;     /* dourado crédito */
+    --comercial: #2f5d8a;   /* azul comercial */
+    --roteiro: #7a3fa0;     /* roxo roteirização */
+    --good: #2f6f4e;
+    --wait: #b8862b;
+    --code-bg: #efe9dd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17140f;
+      --surface: #211d17;
+      --ink: #f2ede3;
+      --ink-soft: #b3ab9c;
+      --line: #322c22;
+      --accent: #e8843f;
+      --accent-soft: #3a2717;
+      --rca: #5aa77c;
+      --credito: #d9ac4d;
+      --comercial: #6a97c6;
+      --roteiro: #b483d4;
+      --good: #5aa77c;
+      --wait: #d9ac4d;
+      --code-bg: #2b261d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17140f; --surface: #211d17; --ink: #f2ede3; --ink-soft: #b3ab9c;
+    --line: #322c22; --accent: #e8843f; --accent-soft: #3a2717;
+    --rca: #5aa77c; --credito: #d9ac4d; --comercial: #6a97c6; --roteiro: #b483d4;
+    --good: #5aa77c; --wait: #d9ac4d; --code-bg: #2b261d;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f4ef; --surface: #ffffff; --ink: #211d17; --ink-soft: #5c554a;
+    --line: #e2ddd2; --accent: #c65d21; --accent-soft: #f4e3d5;
+    --rca: #2f6f4e; --credito: #b8862b; --comercial: #2f5d8a; --roteiro: #7a3fa0;
+    --good: #2f6f4e; --wait: #b8862b; --code-bg: #efe9dd;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 1.4rem; margin-bottom: 2.5rem; }
+  .eyebrow {
+    font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 .6rem;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.08; margin: 0;
+    text-wrap: balance; font-weight: 800; letter-spacing: -.02em;
+  }
+  header p { color: var(--ink-soft); max-width: 60ch; margin: .8rem 0 0; font-size: 1.02rem; }
+
+  h2 {
+    font-size: 1.25rem; margin: 3rem 0 1.2rem; font-weight: 800; letter-spacing: -.01em;
+    display: flex; align-items: baseline; gap: .6rem;
+  }
+  h2 .n {
+    font-size: .78rem; color: var(--accent); font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: .1em;
+  }
+
+  .diagram {
+    background: #ffffff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 1.5rem; overflow-x: auto;
+  }
+  .diagram .mermaid { min-width: 640px; }
+
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 1.2rem 1.25rem; border-top: 4px solid var(--stage, var(--accent));
+  }
+  .card h3 { margin: 0 0 .2rem; font-size: 1.05rem; font-weight: 700; }
+  .card .role { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--stage, var(--accent)); font-weight: 700; }
+  .card ul { margin: .8rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .45rem; }
+  .card li { font-size: .9rem; color: var(--ink-soft); display: flex; gap: .5rem; align-items: baseline; }
+  .card li::before { content: "→"; color: var(--stage, var(--accent)); font-weight: 700; }
+  .status {
+    display: inline-block; margin-top: 1rem; font-size: .72rem; font-weight: 700;
+    padding: .25rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--stage, var(--accent));
+    letter-spacing: .02em;
+  }
+
+  .codes { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: .5rem; }
+  .code-row {
+    display: flex; align-items: center; gap: .8rem; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem .9rem;
+  }
+  .code-tag {
+    font-family: "Cascadia Code", "Consolas", monospace; font-weight: 700;
+    background: var(--code-bg); color: var(--ink); padding: .2rem .55rem; border-radius: 5px;
+    font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .code-row span { font-size: .88rem; color: var(--ink-soft); }
+
+  .note {
+    margin-top: 2.5rem; background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; font-size: .9rem; color: var(--ink);
+  }
+  .note strong { color: var(--accent); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">LinkUP · Triunfante · Cadastro de Cliente</p>
+    <h1>Fluxo de Cadastro e Negociação de Cliente</h1>
+    <p>Digitalização do fluxo desenhado no quadro: do vendedor em campo (RCA) até a roteirização, passando por Crédito e Comercial. Cada etapa está mapeada para o status que o LinkUP já usa e para o código da tela do ERP.</p>
+  </header>
+
+  <h2><span class="n">01</span> Visão geral do fluxo</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TD
+    APP["📱 APP do Vendedor<br/><small>captura dados + LAYOUT padrão</small>"] --> SEFAZ{"Consulta SEFAZ<br/>CNPJ válido?"}
+    SEFAZ -->|não| REPROVA["Devolve p/ correção"]
+    SEFAZ -->|sim| RCA["RCA<br/><small>abre solicitação</small>"]
+    RCA --> LINKUP["🔗 LinkUP<br/><small>Novo Cliente · status Pendente</small>"]
+    LINKUP --> CREDITO["💳 Contas a Receber / Crédito<br/><small>status Pendente</small>"]
+
+    CREDITO --> C1["Prazo · Limite"]
+    CREDITO --> C2["CODCOB · CODPLPAG<br/><small>1203 / 30</small>"]
+    CREDITO --> C3["Solicitar Papel"]
+    C1 --> CDEC{"Crédito aprovado?"}
+    C2 --> CDEC
+    C3 --> CDEC
+    CDEC -->|não| REPROVA
+    CDEC -->|sim| COMERCIAL["🏷️ Comercial<br/><small>classificação</small>"]
+
+    COMERCIAL --> CL["Rede · Cidade<br/>Tipo de Negócio · Praça"]
+    CL --> PRICING["💰 Pricing"]
+    PRICING --> P1["% Desc. Papel<br/><small>tela 3308</small>"]
+    PRICING --> P2["Tabela de Preço<br/><small>tela 3314</small>"]
+    P1 --> COM2["Comercial 2<br/><small>revisão / OR</small>"]
+    P2 --> COM2
+    COM2 --> ROTA["🚚 Roteirizar<br/><small>tela 3315 · Aguardando Roteirização</small>"]
+    ROTA --> FIM["✅ Cliente ativo / Finalizado"]
+
+    classDef app fill:#eef4ff,stroke:#2f5d8a,color:#12324f;
+    classDef rca fill:#e8f3ec,stroke:#2f6f4e,color:#173a28;
+    classDef cred fill:#fbf1d8,stroke:#b8862b,color:#5c440f;
+    classDef com fill:#e7eef7,stroke:#2f5d8a,color:#14314f;
+    classDef rota fill:#f1e7f8,stroke:#7a3fa0,color:#3d1d54;
+    classDef bad fill:#f8e3dc,stroke:#c65d21,color:#6b2a0d;
+    classDef winthor stroke-dasharray:6 4,stroke-width:2px;
+    class APP,SEFAZ app;
+    class RCA,LINKUP rca;
+    class CREDITO,C1,C2,C3,CDEC cred;
+    class COMERCIAL,CL,PRICING,P1,P2,COM2 com;
+    class ROTA,FIM rota;
+    class REPROVA bad;
+    class PRICING,P1,P2,COM2,ROTA winthor;
+    </pre>
+  </div>
+  <p style="color:var(--ink-soft); font-size:.82rem; margin:.8rem 0 0; display:flex; align-items:center; gap:.5rem;">
+    <span style="display:inline-block; width:34px; border-top:2px dashed var(--comercial);"></span>
+    Caixa tracejada = depende de <strong>integração com o WinThor</strong> (ainda não existe no LinkUP).
+  </p>
+
+  <h2><span class="n">02</span> As etapas em detalhe</h2>
+  <div class="grid">
+    <div class="card" style="--stage: var(--rca)">
+      <span class="role">Entrada · Campo</span>
+      <h3>APP → RCA</h3>
+      <ul>
+        <li>Vendedor captura os dados no app (LAYOUT padrão)</li>
+        <li>Validação do CNPJ na SEFAZ antes de abrir</li>
+        <li>Abre a solicitação de Novo Cliente no LinkUP</li>
+      </ul>
+      <span class="status">Pendente</span>
+    </div>
+
+    <div class="card" style="--stage: var(--credito)">
+      <span class="role">Contas a Receber</span>
+      <h3>Análise de Crédito</h3>
+      <ul>
+        <li>Define Prazo e Limite</li>
+        <li>Vincula CODCOB e CODPLPAG (1203 / 30)</li>
+        <li>Solicita o Papel do cliente</li>
+        <li>Aprova ou devolve para correção</li>
+      </ul>
+      <span class="status">Pendente → aprovado</span>
+    </div>
+
+    <div class="card" style="--stage: var(--comercial)">
+      <span class="role">Comercial · Pricing</span>
+      <h3>Classificação e Preço</h3>
+      <ul>
+        <li>Classifica: Rede, Cidade, Tipo de Negócio, Praça</li>
+        <li>% Desconto Papel — tela 3308</li>
+        <li>Tabela de Preço — tela 3314</li>
+        <li>Comercial 2 revisa (OR) antes de liberar</li>
+      </ul>
+      <span class="status">Em análise comercial</span>
+    </div>
+
+    <div class="card" style="--stage: var(--roteiro)">
+      <span class="role">Logística</span>
+      <h3>Roteirização</h3>
+      <ul>
+        <li>Cliente entra no roteiro — tela 3315</li>
+        <li>Define dia/frequência de visita e entrega</li>
+        <li>Cliente ativo e liberado para pedido</li>
+      </ul>
+      <span class="status">Aguardando Roteirização → Finalizado</span>
+    </div>
+  </div>
+
+  <h2><span class="n">03</span> Rotinas / tabelas do WinThor</h2>
+  <p style="color:var(--ink-soft); font-size:.92rem; margin:0 0 1rem; max-width:62ch;">
+    Estes números vêm do <strong>WinThor (ERP TOTVS)</strong>. São rotinas/tabelas que ainda
+    <strong style="color:var(--accent)">não estão integradas ao LinkUP</strong> — o fluxo só será completo depois que esses dados forem trazidos do WinThor.
+  </p>
+  <div class="codes">
+    <div class="code-row"><span class="code-tag">3308</span><span>% de Desconto (Papel) — WinThor · pendente de integração</span></div>
+    <div class="code-row"><span class="code-tag">3314</span><span>Tabela de Preço — WinThor · pendente de integração</span></div>
+    <div class="code-row"><span class="code-tag">3315</span><span>Roteirização — WinThor · pendente de integração</span></div>
+    <div class="code-row"><span class="code-tag">1203</span><span>Código de Cobrança (CODCOB)</span></div>
+    <div class="code-row"><span class="code-tag">30</span><span>Código de Plano de Pagamento (CODPLPAG)</span></div>
+  </div>
+
+  <div class="note">
+    <strong>Estado atual x fluxo do quadro:</strong> no LinkUP de hoje o caminho vai de
+    <em>Pendente</em> (Cobrança) direto para <em>Aguardando Roteirização</em> e <em>Finalizado</em> — sem a camada de Pricing.
+    Toda a parte de <strong>% Desc. Papel (3308)</strong>, <strong>Tabela de Preço (3314)</strong> e <strong>Roteirização (3315)</strong> depende de
+    <strong style="color:var(--accent)">integrar o WinThor</strong>, o que ainda não foi feito. Enquanto essas tabelas não forem adicionadas,
+    o bloco Comercial/Pricing do quadro fica como <strong>projeto</strong>, não como etapa executável no sistema.
+  </div>
+
+  <footer>
+    Reconstruído a partir do quadro de fluxo · sujeito a ajuste conforme os códigos reais do ERP (3308 / 3314 / 3315 presumidos como telas).
+  </footer>
+</div>
